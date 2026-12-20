@@ -131,3 +131,40 @@ def test_テスト名の空白とアンダースコアの違いは同じ名前�
     items = [_item("SHIPPING-1", "本州等は 閾値以上なら_無料", 小計="5000")]
 
     assert verify(parse(PLAN), items)[0].ok
+
+
+LATER_PLAN = """\
+# 計画: 骨格
+
+## 5. テストケース一覧
+
+| ID | テスト名 | 状態 |
+|---|---|---|
+| HEALTH-2 | 画面を開くと API の状態が表示される | 新規(後の PR) |
+"""
+
+
+def test_後の_PR_で足す行はテストが無くても一致として扱う() -> None:
+    """PLAN-VERIFY-7
+
+    計画は複数の PR に分けて進めることがあり、後の PR で足すテストが無いだけで、
+    先の PR をレビューに出せなくなるのを避けるため。
+    """
+    finding = verify(parse(LATER_PLAN), [])[0]
+
+    assert (finding.ok, finding.message) == (True, "HEALTH-2: 後の PR で足す(照合しない)")
+
+
+def test_後の_PR_で足す行にテストがあれば状態を直すよう不一致にする() -> None:
+    """PLAN-VERIFY-8
+
+    テストを足した PR で状態を「新規」に戻さないと、そのテストが計画と照合されないまま残るため。
+    """
+    items = [_item("HEALTH-2", "画面を開くと API の状態が表示される")]
+
+    finding = verify(parse(LATER_PLAN), items)[0]
+
+    assert (finding.ok, finding.message) == (
+        False,
+        "HEALTH-2: 後の PR で足すと書いてあるが、テストがある。状態を「新規」に直す",
+    )
