@@ -224,7 +224,7 @@ docs/adr/           骨格の ADR を追加(FastAPI、静的配信、root 以外
 | パスの振り分け、キャッシュのヘッダー、ヘルスチェック | `backend/src/app/main.py`(FastAPI のアプリ)、静的配信は小さなモジュールに分ける | 統合(TestClient。ビルド成果物はテスト用の一時ディレクトリで用意する) |
 | イメージが動き、画面から API に届くこと | `Dockerfile`、`frontend/`(Angular 22) | E2E 1 本(CI でイメージを起動して流す) |
 | root 以外で動くこと | `Dockerfile` | 静的検査(hadolint) |
-| 画面のテストの収集 | `tools/src/aidd_spec/`、`frontend/mise.toml` | ツールのテスト(`tools/tests/`。ツールのテストには仕様の ID を振らない) |
+| 画面のテストの収集 | `tools/src/aidd_spec/`、`frontend/mise.toml` | ツールのテスト(`tools/tests/`。既存のツールのテストと同じく ID を振る) |
 
 ### 統合: パスの振り分け
 
@@ -254,18 +254,18 @@ docs/adr/           骨格の ADR を追加(FastAPI、静的配信、root 以外
 
 | ID | テスト名 | 状態 |
 |---|---|---|
-| HEALTH-2 | 画面を開くと API の状態が表示される | 新規 |
+| HEALTH-2 | 画面を開くと API の状態が表示される | 新規(後の PR) |
 
 ### ツール: aidd_spec の Vitest の収集
 
 網羅の軸: ID がある / 無い、パラメータ化(`it.each`)している / していない、`describe` の入れ子。Q9 の答えで変わる。
 
-| テスト名 | 期待 |
-|---|---|
-| Vitest のテスト名の先頭から ID とテスト名を取り出す | `SCREEN-1 読み込み中は…` → ID `SCREEN-1`、テスト名 `読み込み中は…` |
-| ID の無いテストは ID なしとして集める | `test:ids` の書き漏れの検出にかかる |
-| `describe` の入れ子はテスト名に含めない(場所として持つ) | 計画のテスト名との照合が、入れ子の名前でずれない |
-| `vitest list --json` の結果を pytest の収集と同じ形に変える | `docs:spec`・`plan:verify`・`test:ids` がそのまま読める |
+| ID | テスト名 | 期待 | 状態 |
+|---|---|---|---|
+| SPEC-VITEST-1 | Vitest のテスト名の先頭から ID とテスト名を取り出す | `SCREEN-1 読み込み中は…` → ID `SCREEN-1`、テスト名 `読み込み中は…` | 新規(後の PR) |
+| SPEC-VITEST-2 | ID の無いテストは ID なしとして集める | `test:ids` の書き漏れの検出にかかる | 新規(後の PR) |
+| SPEC-VITEST-3 | describe の入れ子はテスト名に含めない | 計画のテスト名との照合が、入れ子の名前でずれない(入れ子は場所として持つ) | 新規(後の PR) |
+| SPEC-VITEST-4 | vitest list の結果を pytest の収集と同じ形に変える | `docs:spec`・`plan:verify`・`test:ids` がそのまま読める | 新規(後の PR) |
 
 ### 増えなかったもの
 
@@ -285,5 +285,5 @@ docs/adr/           骨格の ADR を追加(FastAPI、静的配信、root 以外
 | PR | 中身 | テスト ID | 依存 |
 |---|---|---|---|
 | 1 | 計画、ADR、FastAPI のアプリ(振り分け・キャッシュ・ヘルスチェック) | HEALTH-1、ROUTING-1〜5、CACHING-1〜4 | なし |
-| 2 | Angular の雛形(`frontend/`、mise のタスク、手元で API に中継する設定、API の状態を表示する画面)、画面のテストの収集(`spec-collect`、aidd_spec の Vitest の収集、テスト戦略の書き方の規約) | (ツールのテストのみ) | なし(1 と並行できる。`/api/health` の形だけ 1 に合わせる) |
+| 2 | Angular の雛形(`frontend/`、mise のタスク、手元で API に中継する設定、API の状態を表示する画面)、画面のテストの収集(`spec-collect`、aidd_spec の Vitest の収集、テスト戦略の書き方の規約) | SPEC-VITEST-1〜4 | なし(1 と並行できる。`/api/health` の形だけ 1 に合わせる) |
 | 3 | Dockerfile(hadolint)、E2E、CI のジョブ、infra の `appPort` を 8080 に | HEALTH-2 | 1、2 |
