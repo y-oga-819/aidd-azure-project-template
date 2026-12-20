@@ -15,7 +15,7 @@ dev = [
   "pytest",
   "pip-audit",
   "mutmut",
-  "httpx>=0.29.0",
+  "httpx2>=2.18.1",
 ]
 
 [build-system]
