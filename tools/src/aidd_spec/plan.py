@@ -105,3 +105,8 @@ def parse(text: str) -> list[PlannedCase]:
             )
         )
     return cases
+
+
+def pending(text: str) -> list[PlannedCase]:
+    """計画のうち、後の PR で足すと書いたまま残っている行。"""
+    return [case for case in parse(text) if case.later]
