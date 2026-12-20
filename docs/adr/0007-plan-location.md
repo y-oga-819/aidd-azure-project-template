@@ -1,6 +1,6 @@
 # ADR-0007: 計画はリポジトリの docs/plans/ に置き、テストと同じブランチでコミットする
 
-- 状態: 採用（2026-11-15）
+- 状態: 一部置き換え（[ADR-0017](0017-plan-later-pr-state.md)）
 - 関連: [ADR-0005](0005-tests-as-specification.md)、[開発の進め方](../development-flow.md)、[計画テンプレート](../templates/plan.md)、[プランニング skill](../../.claude/skills/planning/SKILL.md)
 
 ## 背景（なぜ決める必要があるか）
