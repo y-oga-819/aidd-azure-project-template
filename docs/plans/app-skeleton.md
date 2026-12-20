@@ -258,14 +258,14 @@ docs/adr/           骨格の ADR を追加(FastAPI、静的配信、root 以外
 
 ### ツール: aidd_spec の Vitest の収集
 
-網羅の軸: ID がある / 無い、パラメータ化(`it.each`)している / していない、`describe` の入れ子。Q9 の答えで変わる。
+網羅の軸: ID がある / 無い、`describe` の入れ子、why のコメント。`it.each` は、`vitest list` の静的な収集ではテスト名が展開されない(`%s` のまま)と実装の段で分かったので、画面の仕様のテストでは使わない約束にする(テスト戦略の書き方の規約)。
 
 | ID | テスト名 | 期待 | 状態 |
 |---|---|---|---|
-| SPEC-VITEST-1 | Vitest のテスト名の先頭から ID とテスト名を取り出す | `SCREEN-1 読み込み中は…` → ID `SCREEN-1`、テスト名 `読み込み中は…` | 新規(後の PR) |
-| SPEC-VITEST-2 | ID の無いテストは ID なしとして集める | `test:ids` の書き漏れの検出にかかる | 新規(後の PR) |
-| SPEC-VITEST-3 | describe の入れ子はテスト名に含めない | 計画のテスト名との照合が、入れ子の名前でずれない(入れ子は場所として持つ) | 新規(後の PR) |
-| SPEC-VITEST-4 | vitest list の結果を pytest の収集と同じ形に変える | `docs:spec`・`plan:verify`・`test:ids` がそのまま読める | 新規(後の PR) |
+| SPEC-VITEST-1 | Vitest のテスト名の先頭から ID とテスト名を取り出す | `SCREEN-1 読み込み中は…` → ID `SCREEN-1`、テスト名 `読み込み中は…` | 新規 |
+| SPEC-VITEST-2 | ID の無いテストは ID なしとして集める | `test:ids` の書き漏れの検出にかかる | 新規 |
+| SPEC-VITEST-3 | describe の入れ子はテスト名に含めない | 計画のテスト名との照合が、入れ子の名前でずれない(入れ子は場所として持つ) | 新規 |
+| SPEC-VITEST-4 | vitest list の結果を pytest の収集と同じ形に変える | `docs:spec`・`plan:verify`・`test:ids` がそのまま読める | 新規 |
 
 ### 増えなかったもの
 
