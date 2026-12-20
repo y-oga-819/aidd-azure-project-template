@@ -20,7 +20,8 @@ def test_api_の下の存在しないパスは_JSON_の_404_を返す(client: Te
 def test_画面のパスは_index_の_HTML_を返す(client: TestClient) -> None:
     """ROUTING-2
 
-    どの画面のパスが存在するかは Angular のルーターだけが知るので、深いリンクを開いても画面が出るようにするため。
+    どの画面のパスが存在するかは Angular のルーターだけが知るので、
+    深いリンクを開いても画面が出るようにするため。
     """
     root = client.get("/")
     deep_link = client.get("/orders/1")
@@ -48,7 +49,8 @@ def test_存在する静的ファイルはそのファイルを返す(client: Te
 def test_拡張子のある存在しないファイルは_404_を返す(client: TestClient) -> None:
     """ROUTING-4
 
-    デプロイ直後に古いファイル名を取りにきたとき、index.html を返すと JavaScript として HTML を読んで失敗し、原因が分かりにくいため。
+    デプロイ直後に古いファイル名を取りにきたとき、index.html を返すと
+    JavaScript として HTML を読んで失敗し、原因が分かりにくいため。
     """
     response = client.get("/main-OLD00000.js")
 

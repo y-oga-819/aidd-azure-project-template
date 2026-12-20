@@ -28,7 +28,8 @@ def static_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def client(static_dir: Path) -> Iterator[TestClient]:
-    # アプリの import は収集の後にする。実装より先にテストを書いた段階でも、収集と計画の照合ができるように
+    # アプリの import は収集の後にする。
+    # 実装より先にテストを書いた段階でも、収集と計画の照合ができるように
     from app.main import create_app
 
     with TestClient(create_app(static_dir)) as test_client:

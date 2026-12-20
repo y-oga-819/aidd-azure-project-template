@@ -4,7 +4,8 @@ from fastapi.testclient import TestClient
 def test_index_の_HTML_を返すときはキャッシュさせない(client: TestClient) -> None:
     """CACHING-1
 
-    ハッシュ付きのファイルはデプロイで名前が変わるので、古い index.html がキャッシュされるとデプロイ直後に白画面になるため。
+    ハッシュ付きのファイルはデプロイで名前が変わるので、
+    古い index.html がキャッシュされるとデプロイ直後に白画面になるため。
     """
     root = client.get("/")
     deep_link = client.get("/orders/1")
