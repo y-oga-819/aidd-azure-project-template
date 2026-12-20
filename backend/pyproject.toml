@@ -1,7 +1,7 @@
 [project]
 name = "app"
 version = "0.1.0"
-description = "Backend API(雛形。フレームワーク選定後に置き換える)"
+description = "Backend API(FastAPI)。Angular のビルド成果物も返す"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.168.3",
