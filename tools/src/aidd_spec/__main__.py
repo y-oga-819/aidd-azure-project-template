@@ -3,6 +3,7 @@
 python -m aidd_spec render <収集結果.json>... [--format markdown|json]
 python -m aidd_spec verify <計画.md> <収集結果.json>...
 python -m aidd_spec check-ids <収集結果.json>...
+python -m aidd_spec pending <計画.md>...
 """
 
 from __future__ import annotations
@@ -53,6 +54,24 @@ def _check_ids(args: argparse.Namespace) -> int:
     return 0
 
 
+def _pending(args: argparse.Namespace) -> int:
+    rows = [
+        (path, case)
+        for path in args.plans
+        for case in plan.pending(path.read_text(encoding="utf-8"))
+    ]
+    for path, case in rows:
+        print(f"- {path.name}:{case.line} {case.test_id} {case.name}")
+    if rows:
+        print(
+            f"\n後の PR で足すと書いたまま残っている行が {len(rows)} 件ある。"
+            "計画の「PR の分割」の最後の PR までマージしたなら、足し忘れか、止まった作業"
+        )
+    else:
+        print("後の PR で足すと書いたまま残っている行はない")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="aidd_spec")
     sub = parser.add_subparsers(required=True)
@@ -75,6 +94,10 @@ def main(argv: list[str] | None = None) -> int:
     p_ids = sub.add_parser("check-ids", help="テスト ID の重複と書き漏れを検出する")
     p_ids.add_argument("collected", nargs="+", type=Path)
     p_ids.set_defaults(func=_check_ids)
+
+    p_pending = sub.add_parser("pending", help="後の PR で足すと書いたまま残っている行を挙げる")
+    p_pending.add_argument("plans", nargs="*", type=Path)
+    p_pending.set_defaults(func=_pending)
 
     args = parser.parse_args(argv)
     code: int = args.func(args)
