@@ -16,6 +16,7 @@ mise run pr-view    # 現在のブランチの PR と CI の状況
 mise run docs:spec  # テストから仕様一覧を出す(テストが仕様の正本)
 mise run plan:verify <計画>  # 計画のテストケース一覧とテストを照合する
 mise run plan:verify-changed # この作業ブランチで変えた計画を全部照合する(CI はレビューに出した PR で流す)
+mise run plan:pending      # 計画に「新規(後の PR)」のまま残っている行を挙げる
 mise run test:ids   # テスト ID の重複と書き漏れを検出する(check に含む)
 mise run test:mutation      # ミューテーションテスト(任意。変更したファイルだけ)
 mise run harness:files      # ハーネスとして配るファイルの一覧が実在するか(check に含む)
