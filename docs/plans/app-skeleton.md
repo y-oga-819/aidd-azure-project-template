@@ -234,7 +234,7 @@ docs/adr/           骨格の ADR を追加(FastAPI、静的配信、root 以外
 |---|---|---|---|---|
 | HEALTH-1 | ヘルスチェックはプロセスが応答すれば ok を返す | `GET /api/health` | 200、`{"status": "ok"}` | 変更(関数の呼び出しから HTTP に) |
 | ROUTING-1 | api の下の存在しないパスは JSON の 404 を返す | `/api/nothing`、`/api` | 404、JSON | 新規 |
-| ROUTING-2 | 画面のパスは index.html を返す | `/`、`/orders/1` | 200、`index.html` の中身 | 新規 |
+| ROUTING-2 | 画面のパスは index の HTML を返す | `/`、`/orders/1` | 200、`index.html` の中身 | 新規 |
 | ROUTING-3 | 存在する静的ファイルはそのファイルを返す | `/main-ABCD1234.js`、`/favicon.ico` | 200、そのファイルの中身 | 新規 |
 | ROUTING-4 | 拡張子のある存在しないファイルは 404 を返す | `/main-OLD00000.js` | 404 | 新規 |
 | ROUTING-5 | 静的ファイルの置き場所の外を指すパスはファイルを返さない | `/..%2Fsecret.txt`、`/%2e%2e/secret.txt` | 置き場所の外のファイルの中身を返さない(404) | 新規(ゲート 1 の後に追加) |
@@ -245,7 +245,7 @@ docs/adr/           骨格の ADR を追加(FastAPI、静的配信、root 以外
 
 | ID | テスト名 | 入力 | 期待 | 状態 |
 |---|---|---|---|---|
-| CACHING-1 | index.html を返すときはキャッシュさせない | `/`、`/orders/1` | `Cache-Control: no-cache` | 新規 |
+| CACHING-1 | index の HTML を返すときはキャッシュさせない | `/`、`/orders/1` | `Cache-Control: no-cache` | 新規 |
 | CACHING-2 | ハッシュ付きのビルド成果物は長くキャッシュさせる | `/main-ABCD1234.js` | `Cache-Control: public, max-age=31536000, immutable` | 新規 |
 | CACHING-3 | ハッシュの無い静的ファイルはキャッシュさせない | `/favicon.ico` | `Cache-Control: no-cache` | 新規 |
 | CACHING-4 | API の応答は共有のキャッシュに保存させない | `/api/health`、`/api/nothing` | `Cache-Control: no-store` | 新規 |
