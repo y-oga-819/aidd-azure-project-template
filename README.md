@@ -29,6 +29,7 @@ mise tasks --all    # タスク一覧
 
 | パス | 役割 |
 | --- | --- |
+| `CLAUDE.md` | AI のエージェント(Claude Code)が毎回読む指示。ハーネスの約束([docs/harness/agent-rules.md](docs/harness/agent-rules.md))を読み込み、このリポジトリだけの約束を足す |
 | `mise.toml` | 共通ツールと集約タスク(`check` など) |
 | `backend/` | Python バックエンド。`backend/mise.toml` に専用ツールとタスク |
 | `frontend/` | Angular フロントエンド。`frontend/mise.toml` に専用ツールとタスク。手元では `ng serve` が `/api` を backend(8000 番)に中継する |
