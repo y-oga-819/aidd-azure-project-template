@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 
@@ -5,19 +7,23 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  // 画面から API に届くかを、利用者が最初に開く画面で確かめられるようにするため。
+  it('HEALTH-3 画面を開くと API の状態を取得して表示する', async () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+    const http = TestBed.inject(HttpTestingController);
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http.expectOne('/api/health').flush({ status: 'ok' });
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+
+    const status = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="api-status"]',
+    );
+    expect(status?.textContent).toBe('ok');
+    http.verify();
   });
 });
