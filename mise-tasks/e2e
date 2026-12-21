@@ -5,7 +5,7 @@
 # ルートのこのタスク自身は除く。コンポーネントに e2e タスクが無ければ、何もせずに終わる(E2E をまだ持たないリポジトリでも CI が通るように)。
 set -euo pipefail
 
-mapfile -t tasks < <(mise tasks ls --all --json | python3 -c 'import json,sys; print("\n".join(t["name"] for t in json.load(sys.stdin) if t["name"].endswith(":e2e")))')
+mapfile -t tasks < <(mise tasks ls --all --json | python3 -c 'import json,sys; print("\n".join(t["name"] for t in json.load(sys.stdin) if t["name"].endswith(":e2e") and t["name"] != "//:e2e"))')
 if ((${#tasks[@]} == 0)) || [[ -z "${tasks[0]}" ]]; then
   echo "e2e タスクを持つコンポーネントがありません。E2E を飛ばします"
   exit 0
