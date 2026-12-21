@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="E2E を流す。e2e タスクを持つコンポーネントの分を全部呼ぶ(要 Docker。check には含めない)"
+#MISE dir="{{config_root}}"
+# E2E はイメージのビルドや起動を伴うので、共通タスクの test とは分けている。
+# ルートのこのタスク自身は除く。コンポーネントに e2e タスクが無ければ、何もせずに終わる(E2E をまだ持たないリポジトリでも CI が通るように)。
+set -euo pipefail
+
+mapfile -t tasks < <(mise tasks ls --all --json | python3 -c 'import json,sys; print("\n".join(t["name"] for t in json.load(sys.stdin) if t["name"].endswith(":e2e") and t["name"] != "//:e2e"))')
+if ((${#tasks[@]} == 0)) || [[ -z "${tasks[0]}" ]]; then
+  echo "e2e タスクを持つコンポーネントがありません。E2E を飛ばします"
+  exit 0
+fi
+for task in "${tasks[@]}"; do
+  mise run "$task"
+done

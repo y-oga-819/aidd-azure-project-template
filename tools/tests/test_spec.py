@@ -82,6 +82,29 @@ def test_id形式でないパラメータのidはテスト名として扱いid�
     assert (item.test_id, item.name) == (None, パラメータのid)
 
 
+def test_プラグインが付けたidでもdocstringにidがあればそれをテストidにする() -> None:
+    """DOCS-SPEC-10
+
+    pytest-playwright はテストをブラウザごとにパラメータ化し、id がブラウザの名前になる。
+    パラメータ化していないつもりのテストが、プラグインのせいで ID なしになるのを避けるため。
+    """
+    item = to_item(
+        "e2e",
+        _raw(
+            function="test_画面を開くと_API_の状態が表示される",
+            doc="HEALTH-2\n\n画面から API に届くことを確かめるため。",
+            param_id="chromium",
+            params={"browser_name": "chromium"},
+        ),
+    )
+
+    assert (item.test_id, item.name, item.why) == (
+        "HEALTH-2",
+        "画面を開くと API の状態が表示される",
+        "画面から API に届くことを確かめるため。",
+    )
+
+
 def test_絞り込みはテストのパスかテストidに文字列を含むものだけを残す() -> None:
     """DOCS-SPEC-9"""
     items = [

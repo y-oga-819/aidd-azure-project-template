@@ -262,7 +262,7 @@ docs/adr/           骨格の ADR を追加(FastAPI、静的配信、root 以外
 
 | ID | テスト名 | 状態 |
 |---|---|---|
-| HEALTH-2 | 画面を開くと API の状態が表示される | 新規(後の PR) |
+| HEALTH-2 | 画面を開くと API の状態が表示される | 新規 |
 
 ### ツール: aidd_spec の Vitest の収集
 

@@ -41,8 +41,8 @@ param appServicePlanSku string = 'P0v3'
 param appServicePlanCapacity int = 1
 @description('アプリ（Angular の静的ファイルと Python の API を 1 つにまとめたもの）のコンテナイメージ。初回は ACR が空なのでサンプルイメージを使う。')
 param appImage string = 'mcr.microsoft.com/appsvc/staticsite:latest'
-@description('コンテナが待ち受けるポート。')
-param appPort int = 80
+@description('コンテナが待ち受けるポート。アプリは root 以外で動かすので、1024 未満のポートは使わない（ADR-0014）。')
+param appPort int = 8080
 
 @description('アプリに渡す Key Vault のシークレット。{ secretName, envName } の配列。')
 param appKeyVaultSecrets array = []
