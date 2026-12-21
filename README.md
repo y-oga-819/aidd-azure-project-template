@@ -1,6 +1,13 @@
 # aidd-azure-project-template
 フロントエンドをAngular、バックエンドをpythonで実装して、AI駆動に適したアーキテクチャをセキュアに保ちながらAzure上に構築するプロジェクトの検証リポジトリ。
 
+## 検証の区切り(2026-12-21)
+
+アプリ骨格(FastAPI、Angular、Dockerfile、E2E)をハーネスで計画からマージまで 1 本流したところで、検証を区切った。ハーネスの設計(流れ、人間と機械の分担、テスト ID のつながり、持ち出しの境界)と、流して分かったことは [docs/harness-overview.html](docs/harness-overview.html) にまとめた。GitHub の画面では HTML として表示されないので、ダウンロードしてブラウザで開く。
+
+- 確かめたこと: 計画づくりとゲート 1、計画とテストの照合(`plan:verify`)、テスト ID の検査(`test:ids`)、画面のテストの仕様一覧への収集、イメージを起動する E2E、PR のマージによる ADR の承認、配るファイルの境界の検査(`harness:files`)
+- 試していないこと: 業務ルールの洗い出し(決定表、状態遷移表)とミューテーションテスト、`/pr-quiz`、2 本のストーリーの並行開発、main の保護、API 契約の検査、仕様の差分の表示、Azure へのデプロイ、Azure DevOps
+
 ## 開発の始め方
 
 ツールのバージョンとタスクは [mise](https://mise.jdx.dev/) で管理する。人も AI エージェントも CI も、同じ `mise run <task>` を使う(採用理由: [ADR-0004](docs/adr/0004-task-runner-mise.md))。
