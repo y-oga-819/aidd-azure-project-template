@@ -47,3 +47,11 @@ steps:
       AIDD_BASE_BRANCH="${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}" mise run plan:verify-changed
     displayName: mise run plan:verify-changed
     condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+
+  # イメージをビルドして起動し、E2E を流す(ADR-0016)。未検証: ホステッドエージェントで Docker と
+  # Playwright のブラウザの依存(sudo での apt)が使えるかは、移行時に確かめる
+  - bash: |
+      set -euo pipefail
+      mise run //e2e:setup
+      mise run //e2e:e2e
+    displayName: mise run //e2e:e2e
