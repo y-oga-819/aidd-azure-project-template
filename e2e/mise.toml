@@ -45,7 +45,7 @@ run = "uv run --locked pytest --base-url \"$E2E_BASE_URL\" --browser chromium"
 
 [tasks.e2e]
 description = "イメージをビルドして起動し、E2E を流して止める(要 Docker。CI の e2e ジョブが呼ぶ)"
-depends = ["browsers"]
+depends = ["setup", "browsers"]
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
