@@ -30,4 +30,8 @@ for plan in "${plans[@]}"; do
   mise run --quiet //tools:cli -- verify "$(realpath "$plan")" "$collected"/*.json || status=1
   echo
 done
+
+# 照合とは別に、どの計画にも残っている「後の PR」の行を挙げる(失敗にはしない)
+echo "== 後の PR で足すと書いたまま残っている行(すべての計画)"
+mise run --quiet plan:pending
 exit "$status"

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="計画(docs/plans/)のうち、後の PR で足すと書いたまま残っている行を挙げる(失敗にはしない)"
+#MISE dir="{{config_root}}"
+# 計画を複数の PR に分けると、後の PR で足すテストは状態を「新規(後の PR)」にして照合を飛ばす。
+# その PR が作られないまま止まると行が残り続けるので、ここで見えるようにする。
+# いつゼロになるべきかは計画の「PR の分割」次第で機械には分からないため、挙げるだけにする。
+set -euo pipefail
+
+mapfile -t plans < <(git ls-files -- 'docs/plans/*.md' ':!docs/plans/README.md')
+plans=("${plans[@]/#/$PWD/}")
+mise run --quiet //tools:cli -- pending "${plans[@]}"

@@ -28,6 +28,11 @@ class PlannedCase:
     def deleted(self) -> bool:
         return "削除" in self.state
 
+    @property
+    def later(self) -> bool:
+        """計画を複数の PR に分けたとき、後の PR で足すテスト(状態が「新規(後の PR)」)。"""
+        return "後の PR" in self.state
+
 
 def _cells(line: str) -> list[str]:
     body = line.strip().removeprefix("|").removesuffix("|")
@@ -100,3 +105,8 @@ def parse(text: str) -> list[PlannedCase]:
             )
         )
     return cases
+
+
+def pending(text: str) -> list[PlannedCase]:
+    """計画のうち、後の PR で足すと書いたまま残っている行。"""
+    return [case for case in parse(text) if case.later]

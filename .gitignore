@@ -22,3 +22,6 @@ mutants/
 
 # ハーネスの zip(mise run harness:pack)
 aidd-harness-*.zip
+
+# Angular のビルド成果物を FastAPI が返す置き場所(イメージを作るときにコピーする)
+backend/src/app/static/

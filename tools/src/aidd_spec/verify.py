@@ -1,7 +1,8 @@
 """計画のテストケースと、テストから生成した仕様を照合する。
 
 確かめること:
-- 計画にある ID のテストがあるか(状態が「削除」なら、無いこと)
+- 計画にある ID のテストがあるか(状態が「削除」なら、無いこと。
+  「後の PR」なら照合せず、テストがあれば状態を「新規」に直させる)
 - テスト名が計画と一致するか
 - 計画の表の列名がテストのパラメータ名と一致する列は、値が一致するか
 列名がパラメータ名と一致しない列(「入力」「期待」など)は照合しない。人間と AI のレビューで確かめる。
@@ -37,6 +38,14 @@ def _check(case: PlannedCase, candidates: list[SpecItem]) -> Finding:
         if candidates:
             return Finding(case, False, f"{case.test_id}: 計画では削除だが、テストが残っている")
         return Finding(case, True, f"{case.test_id}: 削除済み")
+    if case.later:
+        if candidates:
+            return Finding(
+                case,
+                False,
+                f"{case.test_id}: 後の PR で足すと書いてあるが、テストがある。状態を「新規」に直す",
+            )
+        return Finding(case, True, f"{case.test_id}: 後の PR で足す(照合しない)")
     if not candidates:
         return Finding(case, False, f"{case.test_id}: 計画にあるが、テストがない")
 

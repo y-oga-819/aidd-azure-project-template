@@ -1,0 +1,42 @@
+# frontend(Angular)のツールとタスク。外からは //frontend:<task> で呼べる。
+[tools]
+# Angular 22 が求める Node の版(^22.22.3 || ^24.15.0 || >=26.0.0)を満たす
+node = "22.24.0"
+
+[tasks.setup]
+description = "依存関係をインストールする(package-lock.json どおり)"
+run = "npm ci"
+
+[tasks.format]
+description = "整形する(ファイルを書き換える)"
+run = "npx prettier --write ."
+
+[tasks.format-check]
+description = "整形漏れを検出する"
+run = "npx prettier --check ."
+
+[tasks.typecheck]
+description = "型検査(画面のコードとテストのコード)"
+run = ["npx tsc --noEmit -p tsconfig.app.json", "npx tsc --noEmit -p tsconfig.spec.json"]
+
+[tasks.test]
+description = "テスト(Vitest。1 回流して終わる)"
+run = "npx ng test --watch=false"
+
+[tasks.build]
+description = "本番用にビルドする(イメージに入れる成果物を dist/ に出す)"
+run = "npx ng build"
+
+[tasks.security]
+description = "本番の依存パッケージの既知脆弱性を検査する"
+run = "npm audit --omit=dev --audit-level=high"
+
+[tasks.spec-collect]
+description = "テストを収集し、仕様一覧の元データを AIDD_SPEC_OUT に書き出す(テストは実行しない。docs:spec / plan:verify から呼ばれる)"
+# vitest list は Vitest 5 からテストのファイルを静的に読むので、Angular のコンパイルなしで一覧が取れる
+run = '''
+listed="$(mktemp)"
+trap 'rm -f "$listed"' EXIT
+npx vitest list --json="$listed" --dir src >/dev/null
+mise run --quiet //tools:cli -- collect-vitest "$listed" "$AIDD_SPEC_OUT" --root "{{config_root}}" --component frontend
+'''
