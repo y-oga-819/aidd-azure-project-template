@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI駆動開発ハーネスの設計</title>
+<meta name="claude:search" content="AI駆動のチーム開発を支えるハーネス(進め方、skill、検査、タスクの一式)の設計を、図と表とアニメーションで解説するページ。1本のストーリーが計画からマージまで進む様子を再生でき、人間と機械の分担、テストIDのつながり、持ち出しの境界、実際に流して分かったことと試していないことを一覧できる。開発プロセスの解説図、アーキテクチャの説明資料にあたる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f3157;--line:#2a557f;--ink:#f3f8fc;--mute:#a9c3da;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#7be0b0;--part:#ffd27a}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hanken Grotesk","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.1;margin:0 0 14px}
+h2{font-weight:300;font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:0 0 10px}
+h3{font-size:18px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--mute)}
+.lead b{color:var(--ink)}
+.mute{color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+a{color:var(--sky)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:#ffffff14;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px}
+nav.scroll a{flex:none;color:var(--mute);text-decoration:none}
+nav.scroll a:hover{color:var(--ink)}
+/* 流れの再生 */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.flow{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;position:relative}
+.flow li{position:relative;padding:12px 8px 10px;border:1px solid var(--line);border-radius:10px;background:#0c2c4d;text-align:center;font-size:13px;line-height:1.35;cursor:pointer;transition:background .35s,border-color .35s,transform .35s}
+.flow li .who{display:block;font-size:11px;margin-top:4px;color:var(--mute)}
+.flow li.h{border-style:dashed}
+.flow li.on{background:var(--sky);color:#06213b;border-color:var(--sky);transform:translateY(-4px)}
+.flow li.on .who{color:#06213b}
+.flow li.done{border-color:var(--sky)}
+.flow li:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.track{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--pink);transition:width .5s}
+.panel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.panel div{background:#ffffff0d;border-radius:12px;padding:14px 16px}
+.panel h3{font-size:13px;color:var(--sky);font-weight:500;margin-bottom:4px}
+.panel p{margin:0;font-size:15px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--sky);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;border:1px solid var(--line);border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend .lh::before{border-style:dashed}
+@media(max-width:900px){.flow{grid-template-columns:repeat(5,minmax(0,1fr))}.panel{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 3 つの考え方 */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.three div{border-top:2px solid var(--sky);padding-top:12px}
+.three .big{font-size:22px;font-weight:300;line-height:1.3;margin-bottom:8px}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}}
+/* 分担のバー */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}
+.split ul{list-style:none;margin:0;padding:0}
+.split li{padding:10px 0;border-bottom:1px solid var(--line)}
+.split li b{display:block;font-weight:500}
+.split li span{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#ffffff14;color:var(--sky);margin-left:6px;font-weight:400}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+figure{margin:18px 0 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:70ch}
+.svgw{overflow-x:auto}
+svg{display:block;width:100%;height:auto;color:var(--ink)}
+svg text{font-family:"Hanken Grotesk","Noto Sans JP",sans-serif}
+/* 詰まった所 */
+.fixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.fix{background:#ffffff0d;border-radius:12px;padding:16px 18px}
+.fix .q{color:var(--pink);font-size:14px;margin-bottom:4px}
+.fix .a{font-size:15px}
+.fix .w{font-size:13px;color:var(--mute);margin-top:8px}
+@media(max-width:760px){.fixes{grid-template-columns:minmax(0,1fr)}}
+/* 表 */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--sky);font-size:14px}
+.st{display:inline-block;font-size:12px;padding:2px 10px;border-radius:10px;white-space:nowrap;font-weight:700}
+.st.y{background:var(--ok);color:#06213b}.st.p{background:var(--part);color:#3a2600}.st.n{background:var(--pink);color:#fff}
+.count{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
+.count div{font-size:14px;color:var(--mute)}
+.count b{display:block;font-size:40px;font-weight:300;color:var(--ink);line-height:1.1}
+.row{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px;max-width:620px}
+.row i{display:block;height:100%}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sky)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap hero">
+<div>
+<h1>人間は「なぜ」と期待値を決め、<br>残りは機械が止める</h1>
+<p class="lead">aidd-azure-project-template のハーネス(進め方、skill、検査、タスクの一式)の設計をまとめたページです。<b>アプリ骨格を 1 本、計画からマージまで流して確かめた</b>ところで、作り込みはここで区切ります。下の流れは再生でき、段階を押すと中身が見られます。</p>
+</div>
+<div>
+<ol class="flow" id="flow"></ol>
+<div class="track"><i id="bar"></i></div>
+<div class="legend"><span>AI か機械が進める</span><span class="lh">人間が判断する(点線)</span></div>
+<div class="panel" aria-live="polite">
+<div><h3 id="pt">段階</h3><p id="pd"></p></div>
+<div><h3>残るもの</h3><p id="pk"></p></div>
+<div><h3>機械が止めること</h3><p id="pm"></p></div>
+</div>
+<div class="ctrl">
+<button class="pri" id="play" type="button">再生</button>
+<button id="prev" type="button">前へ</button>
+<button id="next" type="button">次へ</button>
+</div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="節">
+<a href="#ideas">考え方</a><a href="#roles">人間と機械の分担</a><a href="#ids">テスト ID</a><a href="#plan">計画の中身</a><a href="#boundary">持ち出しの境界</a><a href="#lessons">流して分かったこと</a><a href="#status">確かめたこと</a>
+</nav>
+
+<section class="band" id="ideas">
+<div class="wrap">
+<h2>3 つの考え方で、人が読む量を減らす</h2>
+<p class="mute">AI がコードの大半を書くと、人間がすべてを読んでいては速くなりません。人間が守る範囲を狭く決め、残りを機械の検査に回すのが設計の中心です。</p>
+<div class="three">
+<div><div class="big">テストが仕様の正本</div><p>仕様は文書ではなくテストに置きます。テスト名を日本語の振る舞いで書き、ID と why を付けるので、テストを集めるとそのまま仕様一覧になります。文書と実装がずれる問題が起きません。</p></div>
+<div><div class="big">計画は使い捨て</div><p>計画はコードを書く前の合意に使い、マージ後は更新しません。今の仕様はテストから引きます。全員が同じ表を編集しないので、並行開発でコンフリクトしにくくなります。</p></div>
+<div><div class="big">長く効く判断は ADR</div><p>次の PR の作業者が知らないと同じ議論を繰り返す判断だけを ADR に残します。PR のマージが人間の承認です。PR だけの判断には「ADR にしない理由」を書かせます。</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="roles">
+<div class="wrap">
+<h2>人間が見るのは 4 つだけ</h2>
+<p class="mute">レビューの観点はこの分担で書かれています。左を人間が守り、右は <code>mise run check</code> と CI が止めます。</p>
+<div class="split">
+<div>
+<h3>人間が判断する</h3>
+<ul>
+<li><b>なぜ</b><span>解決する困りごとが本当に解きたいことか。計画の最初の質問で確かめる</span></li>
+<li><b>どう動けば正しいか(期待値)</b><span>テストケース一覧の期待値。ゲート 1 で見る</span></li>
+<li><b>公開インターフェース</b><span>API の形、mise のタスク名など、後から変えにくいもの</span></li>
+<li><b>セキュリティ境界</b><span>外部から届く口、権限、シークレット</span></li>
+</ul>
+</div>
+<div>
+<h3>機械が止める</h3>
+<ul>
+<li><b>整形・静的解析・型</b><span class="tag">check</span><span>ruff、mypy strict、prettier、tsc、hadolint</span></li>
+<li><b>計画とテストの照合</b><span class="tag">plan:verify</span><span>計画の ID のテストがあるか、名前と値が一致するか</span></li>
+<li><b>テスト ID の重複と書き漏れ</b><span class="tag">test:ids</span><span>ID のないテストと、同じ ID の二重使用</span></li>
+<li><b>配るファイルの境界</b><span class="tag">harness:files</span><span>配るファイルが置いていくもの(ADR など)を指していないか</span></li>
+<li><b>秘密情報と依存の脆弱性</b><span class="tag">security</span><span>gitleaks、pip-audit、npm audit</span></li>
+<li><b>画面から API まで動くか</b><span class="tag">e2e</span><span>CI でイメージをビルドして起動し、ブラウザで確かめる</span></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="ids">
+<div class="wrap">
+<h2>テスト ID が、計画とテストと PR をつなぐ</h2>
+<p class="mute">計画の表に書いた ID が、テストに書かれ、仕様一覧と PR 概要に出ます。つなぎ目ごとに検査があるので、どこかで切れると止まります。</p>
+<figure>
+<div class="svgw">
+<svg viewBox="0 0 980 300" role="img" aria-label="計画の表、テスト、仕様一覧、PR 概要がテスト ID でつながり、つなぎ目ごとに plan:verify、test:ids、docs:spec の検査が入る">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8fd3ff"/></marker></defs>
+<g fill="none" stroke="#2a557f" stroke-width="1.5">
+<rect x="10" y="40" width="210" height="150" rx="12" fill="#0f3157"/>
+<rect x="385" y="40" width="210" height="150" rx="12" fill="#0f3157"/>
+<rect x="760" y="20" width="210" height="100" rx="12" fill="#0f3157"/>
+<rect x="760" y="160" width="210" height="100" rx="12" fill="#0f3157"/>
+</g>
+<g fill="currentColor" font-size="15">
+<text x="30" y="70" font-weight="700">計画の表</text>
+<text x="30" y="96" font-size="13" fill="#a9c3da">docs/plans/&lt;名前&gt;.md</text>
+<text x="30" y="128" font-size="14">HEALTH-2</text>
+<text x="30" y="150" font-size="13" fill="#a9c3da">画面を開くと API の</text>
+<text x="30" y="170" font-size="13" fill="#a9c3da">状態が表示される</text>
+<text x="405" y="70" font-weight="700">テスト</text>
+<text x="405" y="96" font-size="13" fill="#a9c3da">pytest / Vitest</text>
+<text x="405" y="128" font-size="13">docstring の 1 行目</text>
+<text x="405" y="150" font-size="13">param の id の先頭</text>
+<text x="405" y="172" font-size="13">it のテスト名の先頭</text>
+<text x="780" y="52" font-weight="700">仕様一覧</text>
+<text x="780" y="78" font-size="13" fill="#a9c3da">テストから毎回作る</text>
+<text x="780" y="100" font-size="13" fill="#a9c3da">ID・名前・why・値</text>
+<text x="780" y="192" font-weight="700">PR 概要</text>
+<text x="780" y="218" font-size="13" fill="#a9c3da">受け入れ条件の</text>
+<text x="780" y="240" font-size="13" fill="#a9c3da">【自動検査】に ID</text>
+</g>
+<g stroke="#8fd3ff" stroke-width="2" fill="none" marker-end="url(#ar)">
+<path d="M220,100 L383,100"/>
+<path d="M595,90 L758,70"/>
+<path d="M595,140 L758,200"/>
+</g>
+<g font-size="13" fill="#ff5c8a" font-weight="700">
+<text x="238" y="90">plan:verify が照合</text>
+<text x="610" y="62">docs:spec が収集</text>
+<text x="604" y="196">計画から引き写す</text>
+</g>
+<g font-size="13" fill="#a9c3da">
+<text x="238" y="122">ID・テスト名・列の値</text>
+<text x="405" y="230">test:ids: ID のないテスト、</text>
+<text x="405" y="250">同じ ID の二重使用を止める</text>
+<text x="10" y="230">test:next-id: 他のブランチの</text>
+<text x="10" y="250">計画の番号も避けて振る</text>
+</g>
+</svg>
+</div>
+<figcaption>ID は <code>機能の正式名-番号</code>(例: <code>HEALTH-2</code>)。照合できない列は人間がテストを見て確かめます。後の PR で足すテストは状態を「新規(後の PR)」にして照合を飛ばし、残っている行は <code>plan:pending</code> が挙げます。</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="plan">
+<div class="wrap">
+<h2>計画は、漏れを空欄として見せる</h2>
+<p class="mute">プランニング skill(<code>/planning</code>)は、変更の複雑さの種類を見分け、種類ごとの表で組み合わせを全部書きます。AI が根拠を持って埋められないマスが、人間への質問になります。</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>複雑さの種類</th><th>見分け方</th><th>洗い出しの方法</th></tr></thead>
+<tbody id="cx"></tbody>
+</table>
+</div>
+<div class="split" style="margin-top:26px">
+<div>
+<h3>質問には「なぜ聞くか」を添える</h3>
+<p>見落とすと何が起きるかを具体的に書き、観点の名前と結びます。観点は 17 あり、気づくきっかけがある分だけを質問にします。全部を聞くと、人間が読まずに答えるようになるためです。</p>
+<p class="mute">質問は 1 問ずつ聞き、AI の仮の答えには根拠(既存のテスト ID、ADR、コードの場所)を付けます。「任せる」と答えたものは「AI の案を採用」と記録し、人間が判断していないことがレビューで分かるようにします。</p>
+</div>
+<div>
+<h3>人間に渡す前に、知らない目で読ませる</h3>
+<p>計画づくりの会話を知らないサブエージェントに、計画のファイルと読む文書だけを渡してレビューさせます。書いた本人は自分の前提を疑いにくいためです。</p>
+<p class="mute">直しても人間の回答が変わらない指摘は直し、回答や範囲が変わる指摘は新しい質問にします。当たらない指摘は退けた理由と一緒に人間に伝えます。</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="boundary">
+<div class="wrap">
+<h2>配るものは、置いていくものを指さない</h2>
+<p class="mute">ハーネスは他のリポジトリへ zip で持ち出せるように育てています。Angular / Python / Azure の具体名で書くのは、ぼかすと気づくきっかけにならないためです。違いはプロジェクトの前提の文書 1 つに分けます。</p>
+<figure>
+<div class="svgw">
+<svg viewBox="0 0 980 280" role="img" aria-label="zip に入れるハーネスと、このリポジトリに置いていくもの。配るものから置いていくものへの参照は harness:files が止める">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff5c8a"/></marker></defs>
+<rect x="10" y="20" width="430" height="240" rx="14" fill="#0f3157" stroke="#8fd3ff" stroke-width="1.5"/>
+<rect x="540" y="20" width="430" height="240" rx="14" fill="none" stroke="#2a557f" stroke-width="1.5" stroke-dasharray="6 5"/>
+<g fill="currentColor">
+<text x="30" y="52" font-size="17" font-weight="700">zip で配る(ハーネス)</text>
+<text x="30" y="88" font-size="14">skill: planning、pr-quiz</text>
+<text x="30" y="114" font-size="14">tools/(aidd_spec)と mise のタスク</text>
+<text x="30" y="140" font-size="14">CI の定義(mise run ci を呼ぶだけ)</text>
+<text x="30" y="166" font-size="14">進め方・テスト戦略・レビューの観点</text>
+<text x="30" y="192" font-size="14">計画・ADR・PR のテンプレート</text>
+<text x="30" y="226" font-size="13" fill="#a9c3da">利用先で用意: プロジェクトの前提、</text>
+<text x="30" y="246" font-size="13" fill="#a9c3da">ルートの mise.toml(上書きしない)</text>
+<text x="560" y="52" font-size="17" font-weight="700">置いていく(プロジェクト)</text>
+<text x="560" y="88" font-size="14">ADR(利用先は 0001 から書く)</text>
+<text x="560" y="114" font-size="14">backend/、frontend/、e2e/</text>
+<text x="560" y="140" font-size="14">infra/(Bicep)、container/</text>
+<text x="560" y="166" font-size="14">プロジェクトの文書</text>
+</g>
+<path d="M440,140 L538,140" stroke="#ff5c8a" stroke-width="2" marker-end="url(#ar2)"/>
+<g stroke="#ff5c8a" stroke-width="3"><line x1="476" y1="124" x2="502" y2="156"/><line x1="502" y1="124" x2="476" y2="156"/></g>
+<text x="448" y="190" font-size="13" fill="#ff5c8a" font-weight="700">リンクと</text>
+<text x="448" y="208" font-size="13" fill="#ff5c8a" font-weight="700">ADR の番号</text>
+<text x="448" y="226" font-size="13" fill="#ff5c8a" font-weight="700">を書かない</text>
+</svg>
+</div>
+<figcaption>配るファイルの一覧は <code>docs/harness/files.txt</code> の 1 か所にあり、<code>harness:files</code> が一覧の実在と、置いていくものへの参照を止めます。骨格の作業中にも、CI の定義に書いた ADR の番号をこの検査が止めました。</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="lessons">
+<div class="wrap">
+<h2>骨格を流して、詰まった所は 6 つ</h2>
+<p class="mute">2026-12-20〜21 に、アプリ骨格(FastAPI、Angular、Dockerfile、E2E)を PR #37・#40・#41 の 3 本に分けて流しました。詰まった所はその場で直し、ハーネスに戻しています。</p>
+<div class="fixes" id="fixes"></div>
+</div>
+</section>
+
+<section class="band" id="status">
+<div class="wrap">
+<h2>確かめたのは計画とマージの入口まで</h2>
+<p class="mute">設計にあっても、実際に流して試していないものがあります。ここから先を使うときは、試していない行から確かめてください。</p>
+<div class="count" id="cnt"></div>
+<div class="row" id="ratio" aria-hidden="true"></div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>仕組み</th><th>状態</th><th>根拠・残っていること</th></tr></thead>
+<tbody id="st"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<footer class="band alt">
+<div class="wrap">
+<p>材料: y-oga-819/aidd-azure-project-template の main(<code>99c2e69</code>、2026-12-21)の文書、skill、ツール、ADR-0001〜0017、PR #36〜#41 の記録。各段階の説明はリポジトリの開発の進め方(<code>docs/development-flow.md</code>)を要約したものです。</p>
+</div>
+</footer>
+
+<script>
+{
+const S=[
+{n:'ストーリー',w:'人間',h:1,d:'Issue やワークアイテムに「誰の、どんな困りごとか」を書きます。',k:'Issue',m:'なし'},
+{n:'計画',w:'AI + 人間',h:0,d:'AI が既存のテストと文書を読み、計画を下書きします。埋められないマスは「なぜ聞くか」を添えて 1 問ずつ人間に聞きます。',k:'docs/plans/ の計画(マージ後は更新しない)',m:'なし。知らない目のサブエージェントが先に読む'},
+{n:'ゲート 1',w:'人間',h:1,d:'計画だけのドラフト PR で、作るものがなぜに合うか、漏れ、既存ルールとの絡み、期待値の 4 点を見ます。通過はコメント「ゲート 1 OK」で記録します。',k:'PR のコメント',m:'なし(人間が見る)'},
+{n:'テスト',w:'AI',h:0,d:'テストケース一覧をテストに落とします。実装がないので失敗するのが正しい状態です。',k:'テスト(仕様の正本)',m:'test:ids が ID の書き漏れと重複を止める'},
+{n:'ゲート 2',w:'人間',h:1,d:'書かれたテストが計画どおりかを確かめます。名前と値の多くは plan:verify が照合するので、人間は照合できない列を見ます。',k:'なし',m:'plan:verify が ID・テスト名・列の値を照合'},
+{n:'実装',w:'AI',h:0,d:'テストを通す実装を書きます。通すために既存のテストの期待値を変えないことが約束です。',k:'コード',m:'テスト、型検査'},
+{n:'検査',w:'機械',h:0,d:'mise run check を手元と CI で流します。ドメインの計算を変えたときはミューテーションテストを任意で流します。',k:'なし',m:'整形、静的解析、型、テスト、test:ids、harness:files、秘密情報と脆弱性'},
+{n:'PR',w:'AI + 人間',h:0,d:'計画の「なぜ」「判断と捨てた案」「テストケース一覧」から PR 概要を引き写します。作成者は /pr-quiz で説明できるかを確かめられます(任意)。',k:'PR 概要、ADR',m:'plan:verify-changed が全行の一致を確かめる。CI で E2E'},
+{n:'レビュー',w:'人間',h:1,d:'なぜ、受け入れ条件、公開インターフェース、セキュリティ境界、「ADR にしない理由」を見ます。全行は読みません。',k:'レビューのコメント',m:'なし(人間が見る)'},
+{n:'マージ',w:'人間',h:1,d:'マージが ADR の承認にもなります。後から変えた ADR の判断は書き換えず、新しい ADR で置き換えます。',k:'main の履歴',m:'main の保護はまだ無い(勧めにとどまる)'}
+];
+const fl=document.getElementById('flow');
+fl.innerHTML=S.map((s,i)=>`<li tabindex="0" data-i="${i}" class="${s.h?'h':''}">${s.n}<span class="who">${s.w}</span></li>`).join('');
+const items=[...fl.children],bar=document.getElementById('bar');
+let cur=0,timer=null;
+function show(i){
+cur=(i+S.length)%S.length;
+items.forEach((li,j)=>{li.classList.toggle('on',j===cur);li.classList.toggle('done',j<cur)});
+bar.style.width=((cur+1)/S.length*100)+'%';
+const s=S[cur];
+document.getElementById('pt').textContent=(cur+1)+'. '+s.n+'('+s.w+')';
+document.getElementById('pd').textContent=s.d;
+document.getElementById('pk').textContent=s.k;
+document.getElementById('pm').textContent=s.m;
+}
+const playBtn=document.getElementById('play');
+function stop(){clearInterval(timer);timer=null;playBtn.textContent='再生'}
+function play(){if(timer){stop();return}playBtn.textContent='一時停止';timer=setInterval(()=>show(cur+1),2600)}
+playBtn.addEventListener('click',play);
+document.getElementById('prev').addEventListener('click',()=>{stop();show(cur-1)});
+document.getElementById('next').addEventListener('click',()=>{stop();show(cur+1)});
+fl.addEventListener('click',e=>{const li=e.target.closest('li');if(li){stop();show(+li.dataset.i)}});
+fl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const li=e.target.closest('li');if(li){e.preventDefault();stop();show(+li.dataset.i)}}else if(e.key==='ArrowRight'){stop();show(cur+1)}else if(e.key==='ArrowLeft'){stop();show(cur-1)}});
+show(0);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+
+const C=[
+['単純な制約','「〜なら〜できない」が 1 文で言える','洗い出し不要。一覧に直接書く'],
+['条件の組み合わせ','結果を決める条件が 2 つ以上ある','決定表。全組み合わせを書いてから、答えが同じものをまとめる'],
+['状態とイベント','今の状態で同じ操作の結果が変わる','状態遷移表。状態 × イベントの全マス'],
+['順序のある計算','計算を順にかけ、順序で結果が変わる','計算の順序と計算例'],
+['外部依存の失敗','決済、メール、外部 API を呼ぶ','タイムアウト、拒否、二重実行ごとの振る舞い'],
+['時間','期限、期間、改定日がある','境界の日時と、期限切れの振る舞い'],
+['構成・基盤','ルーティング、ビルド、配信、設定','届くリクエストの種類ごとに「返すもの」を並べる(骨格で使った)']
+];
+document.getElementById('cx').innerHTML=C.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const F=[
+['計画が複数の PR にまたがると、先の PR の照合が止まる','状態「新規(後の PR)」を足し、照合を飛ばすようにした。残っている行は plan:pending が挙げる','PR #39、ADR-0017'],
+['画面のテストが仕様一覧に載らない','Vitest のテストを静的に読む収集を足した。ID はテスト名の先頭、why は直前のコメント。it.each は ID が取れないので使わない','PR #40'],
+['ブラウザの自動パラメータ化で E2E のテストの ID が消える','パラメータの id が ID の形でなくても、docstring の ID を使う規則を足した','PR #41(DOCS-SPEC-10)'],
+['長く効く判断が「この PR だけの判断」に入っていた','「ADR にしない理由」を書く欄を計画と PR テンプレートに足し、人間に渡す前に知らない目のサブエージェントに読ませる手順を足した','PR #38'],
+['表と判断だけでは、作るものの全体像が見えない','計画に「何を作るか」(できるようになること、範囲、全体像の図)を足し、最初に人間と合わせるようにした','骨格の計画のゲート 1'],
+['root 以外で動くことを静的検査が見ていない','hadolint は USER の書き忘れを止めないので、最後の USER が root でないことを確かめる検査を足した','PR #41']
+];
+document.getElementById('fixes').innerHTML=F.map(f=>`<div class="fix"><div class="q">${f[0]}</div><div class="a">${f[1]}</div><div class="w">${f[2]}</div></div>`).join('');
+
+const T=[
+['計画づくり(質問、なぜ聞くか、AI の案を採用の記録)','y','骨格の計画で 9 問を聞いて回答を反映した'],
+['ゲート 1(ドラフト PR とコメント)','y','PR #37 で「ゲート 1 OK」のコメントを受けた'],
+['計画とテストの照合(plan:verify、verify-changed)','y','骨格の計画で全行一致。CI で毎回流れている'],
+['テスト ID の検査(test:ids)','y','Angular の雛形のテストと E2E の ID の欠けを実際に止めた'],
+['画面のテストの仕様一覧への収集','y','PR #40 で足し、HEALTH-3 を収集できた'],
+['イメージを起動する E2E','y','PR #41 の CI で HEALTH-2 が通った'],
+['ADR の運用(PR のマージが承認)','y','ADR-0012〜0017 を PR でマージした'],
+['配るファイルの境界(harness:files)','y','CI の定義に書いた ADR の番号を止めた'],
+['知らない目のサブエージェントのレビュー','p','手順を足しただけで、計画ではまだ使っていない'],
+['ゲート 2(テストが計画どおりか)','p','照合は機械が通したが、人間がゲート 2 として見た記録はない'],
+['AI が毎回読む常設の指示(CLAUDE.md)','p','PR #36 で main に入れたが、毎回読まれて効くかはまだ試していない'],
+['持ち出し(harness:pack と init)','p','空のリポジトリへの展開を手で 1 回試しただけ'],
+['業務ルールの洗い出し(決定表、状態遷移表)','n','骨格は「構成・基盤」なので試せていない'],
+['ミューテーションテスト','n','ドメインの計算がまだ無く、流していない'],
+['PR 前の理解度テスト(/pr-quiz)','n','一度も使っていない'],
+['2 本のストーリーの並行開発(ID の衝突、コンフリクト解消)','n','1 人で積み重ねた PR だけで、並行は試していない'],
+['main の保護(CI 必須、PR 経由必須)','n','#28。無いので、機械の検査はマージを止められない'],
+['API 契約の検査(OpenAPI と画面の型、破壊的変更)','n','#31。計画の途中で止めた'],
+['仕様の差分を PR に出す(足した・変えた・消した ID)','n','#29'],
+['Azure へのデプロイ','n','#33、#6、#7。インフラの Bicep はあるが実デプロイはしていない'],
+['Azure DevOps(Pipelines、PR 操作)','n','定義はあるが一度も動かしていない']
+];
+const L={y:'確かめた',p:'一部',n:'試していない'};
+document.getElementById('st').innerHTML=T.map(r=>`<tr><td>${r[0]}</td><td><span class="st ${r[1]}">${L[r[1]]}</span></td><td>${r[2]}</td></tr>`).join('');
+const n={y:0,p:0,n:0};T.forEach(r=>n[r[1]]++);
+document.getElementById('cnt').innerHTML=['y','p','n'].map(k=>`<div><b>${n[k]}</b>${L[k]}</div>`).join('');
+const col={y:'var(--ok)',p:'var(--part)',n:'var(--pink)'};
+document.getElementById('ratio').innerHTML=['y','p','n'].map(k=>`<i style="width:${n[k]/T.length*100}%;background:${col[k]}"></i>`).join('');
+}
+</script>
+</body>
+</html>
