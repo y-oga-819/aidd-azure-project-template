@@ -1,0 +1,21 @@
+# アプリのイメージ(Dockerfile)のツールとタスク。外からは //container:<task> で呼べる。
+[tools]
+hadolint = "2.14.0"
+
+[tasks.lint]
+description = "Dockerfile の静的検査(hadolint と、最後に切り替えるユーザーが root 以外か)"
+# hadolint の DL3002 は「USER root」を書いたときしか止めず、USER を書き忘れた(root のまま動く)ときは通す。
+# root 以外で動かす約束(ADR-0014)を守るため、最後の USER が root / 0 以外であることもここで確かめる
+run = '''
+hadolint Dockerfile
+user="$(grep -E '^USER[[:space:]]' Dockerfile | tail -n 1 | awk '{print $2}' | cut -d: -f1)"
+case "$user" in
+  "" ) echo "Dockerfile に USER が無い。root 以外のユーザーに切り替える(ADR-0014)" >&2; exit 1 ;;
+  root | 0 ) echo "Dockerfile の最後の USER が root。root 以外にする(ADR-0014)" >&2; exit 1 ;;
+esac
+'''
+
+[tasks.build]
+description = "アプリのイメージをビルドする(要 Docker。check には含めない)"
+dir = "{{config_root}}/.."
+run = "docker build -f container/Dockerfile -t ${APP_IMAGE_TAG:-aidd-app:local} ."
