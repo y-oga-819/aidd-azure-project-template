@@ -30,6 +30,7 @@ mise tasks --all    # タスク一覧
 | --- | --- |
 | `mise.toml` | 共通ツールと集約タスク(`check` など) |
 | `backend/` | Python バックエンド。`backend/mise.toml` に専用ツールとタスク |
+| `frontend/` | Angular フロントエンド。`frontend/mise.toml` に専用ツールとタスク。手元では `ng serve` が `/api` を backend(8000 番)に中継する |
 | `tools/` | 開発の進め方を支える補助ツール(仕様一覧の生成、計画との照合) |
 | `mise-tasks/` | push / PR 作成などの VCS 操作タスク、仕様一覧のタスク |
 | `.github/workflows/ci.yml` | GitHub Actions。`mise run ci` を呼ぶだけ |

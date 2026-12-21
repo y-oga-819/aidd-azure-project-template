@@ -250,6 +250,14 @@ docs/adr/           骨格の ADR を追加(FastAPI、静的配信、root 以外
 | CACHING-3 | ハッシュの無い静的ファイルはキャッシュさせない | `/favicon.ico` | `Cache-Control: no-cache` | 新規 |
 | CACHING-4 | API の応答は共有のキャッシュに保存させない | `/api/health`、`/api/nothing` | `Cache-Control: no-store` | 新規 |
 
+### 単体: 画面
+
+網羅の軸: 画面を開いたときに API を呼んで表示すること 1 本。表示のロジックはまだ無い。
+
+| ID | テスト名 | 状態 |
+|---|---|---|
+| HEALTH-3 | 画面を開くと API の状態を取得して表示する | 新規(ゲート 1 の後に追加) |
+
 ### E2E
 
 | ID | テスト名 | 状態 |
@@ -258,18 +266,20 @@ docs/adr/           骨格の ADR を追加(FastAPI、静的配信、root 以外
 
 ### ツール: aidd_spec の Vitest の収集
 
-網羅の軸: ID がある / 無い、パラメータ化(`it.each`)している / していない、`describe` の入れ子。Q9 の答えで変わる。
+ツールのテストは仕様一覧に集めない(tools は `spec-collect` を持たない)ので、この表は `plan:verify` の照合の対象外にしている(列名を「ID」にしない)。
 
-| ID | テスト名 | 期待 | 状態 |
+網羅の軸: ID がある / 無い、`describe` の入れ子、why のコメント。`it.each` は、`vitest list` の静的な収集ではテスト名が展開されない(`%s` のまま)と実装の段で分かったので、画面の仕様のテストでは使わない約束にする(テスト戦略の書き方の規約)。
+
+| ツールのテストの ID | テスト名 | 期待 | 状態 |
 |---|---|---|---|
-| SPEC-VITEST-1 | Vitest のテスト名の先頭から ID とテスト名を取り出す | `SCREEN-1 読み込み中は…` → ID `SCREEN-1`、テスト名 `読み込み中は…` | 新規(後の PR) |
-| SPEC-VITEST-2 | ID の無いテストは ID なしとして集める | `test:ids` の書き漏れの検出にかかる | 新規(後の PR) |
-| SPEC-VITEST-3 | describe の入れ子はテスト名に含めない | 計画のテスト名との照合が、入れ子の名前でずれない(入れ子は場所として持つ) | 新規(後の PR) |
-| SPEC-VITEST-4 | vitest list の結果を pytest の収集と同じ形に変える | `docs:spec`・`plan:verify`・`test:ids` がそのまま読める | 新規(後の PR) |
+| SPEC-VITEST-1 | Vitest のテスト名の先頭から ID とテスト名を取り出す | `SCREEN-1 読み込み中は…` → ID `SCREEN-1`、テスト名 `読み込み中は…` | 新規 |
+| SPEC-VITEST-2 | ID の無いテストは ID なしとして集める | `test:ids` の書き漏れの検出にかかる | 新規 |
+| SPEC-VITEST-3 | describe の入れ子はテスト名に含めない | 計画のテスト名との照合が、入れ子の名前でずれない(入れ子は場所として持つ) | 新規 |
+| SPEC-VITEST-4 | vitest list の結果を pytest の収集と同じ形に変える | `docs:spec`・`plan:verify`・`test:ids` がそのまま読める | 新規 |
 
 ### 増えなかったもの
 
-- フロントエンドの単体テスト: Angular の雛形の既定のテストだけを残す。表示のロジックがまだ無い。`mise run test` で流れ、`spec-collect` で集まるようにはする。
+- フロントエンドの単体テスト: 雛形の既定のテストは、画面のテストを仕様一覧に集めると ID が無いことで `test:ids` に止められるので、HEALTH-3 に置き換えた(実装の段で追加)。表示のロジックはまだ無い。
 - 設定(環境変数)の読み込み: まだ読む設定が無い。Key Vault 参照の環境変数を読む最初の機能で足す。
 
 ### 確かめられていないこと

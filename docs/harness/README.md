@@ -29,7 +29,7 @@ AI 駆動でチーム開発するための進め方と、それを支える skil
 | 前提 | どこが依存しているか | 外すとき |
 | --- | --- | --- |
 | アプリは Angular と Python で、Azure に載せる(下の「想定する構成」) | プランニングの観点(セキュリティ境界、構成・基盤)、テスト戦略のコードの分類と置き場所(`backend/`、`frontend/`)、レビューで疑う場所(`infra/`、`*.bicep`) | 観点とテスト戦略の具体名を書き直す。違いが小さければ、プロジェクトの前提の「想定する構成と違う点」に書くだけでよい |
-| テストは pytest で書く | テスト ID の書き方(`pytest.param` の id、docstring)、仕様一覧と計画の照合(aidd_spec の pytest プラグイン) | 他のテストランナーの分だけ、仕様の収集(`spec-collect`)を足す。照合と ID の検査は収集結果の JSON を読むだけなので、そのまま使える |
+| テストは pytest(バックエンド)と Vitest(フロントエンド)で書く | テスト ID の書き方(`pytest.param` の id、docstring、Vitest のテスト名の先頭)、仕様一覧と計画の照合(aidd_spec の pytest プラグインと `collect-vitest`) | 他のテストランナーの分だけ、仕様の収集(`spec-collect`)を足す。照合と ID の検査は収集結果の JSON を読むだけなので、そのまま使える |
 | タスクは mise で動かす | すべての入口(`check`、`pr`、`docs:spec` など)、CI | 作り直しになる |
 | VCS は GitHub か Azure DevOps | `push` / `pr` / `pr-view`(`AIDD_VCS_PROVIDER` で切り替え。[PR 操作の切り替え](../vcs-provider.md))、PR テンプレートの置き場所、CI の定義 | `scripts/lib/vcs.sh` に操作先を足す |
 | 文書と skill は日本語 | すべての文書、skill の質問、テスト名の規約 | 翻訳になる。テスト名を日本語で書く規約([テスト戦略](../testing-strategy.md))も見直す |

@@ -12,9 +12,7 @@ Angular のフロントエンドと Python のバックエンドを、セキュ�
 
 ## 想定する構成と違う点
 
-なし(このリポジトリがハーネスの元なので、想定する構成そのもの。技術選定は [ADR-0001](adr/0001-iac-tool.md)〜[ADR-0003](adr/0003-single-public-entry.md))。
-
-- フロントエンド(`frontend/`)はまだない。最初の画面を作るときに置く。
+なし(このリポジトリがハーネスの元なので、想定する構成そのもの。技術選定は [ADR-0001](adr/0001-iac-tool.md)〜[ADR-0003](adr/0003-single-public-entry.md)、アプリの骨格は [ADR-0012](adr/0012-api-framework-fastapi.md)〜[ADR-0016](adr/0016-e2e-runs-built-image.md))。
 
 ## インフラが守っていること
 
