@@ -66,17 +66,25 @@ def to_item(component: str, raw: dict[str, Any]) -> SpecItem:
 
     test_id: str | None = None
     name = group
+    doc_id: str | None = None
+    if id_line is not None:
+        doc_match = ID_PATTERN.match(id_line)
+        if doc_match and not doc_match["rest"]:
+            doc_id = doc_match["id"]
+
     if param_id is not None:
         match = ID_PATTERN.match(param_id)
         if match:
             test_id = match["id"]
             name = (match["rest"] or "").strip() or group
+        elif doc_id is not None:
+            # プラグイン(pytest-playwright のブラウザなど)が付けた id。
+            # テスト自体は docstring の ID で表す
+            test_id = doc_id
         else:
             name = param_id
-    elif id_line is not None:
-        match = ID_PATTERN.match(id_line)
-        if match and not match["rest"]:
-            test_id = match["id"]
+    else:
+        test_id = doc_id
 
     return SpecItem(
         component=component,
