@@ -1,8 +1,7 @@
 from pathlib import Path
 
-from aidd_spec.vitest import collect
-
 from aidd_spec.spec import to_item
+from aidd_spec.vitest import collect
 
 SPEC = """\
 describe('画面', () => {
