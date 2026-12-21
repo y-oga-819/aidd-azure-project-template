@@ -1,0 +1,67 @@
+# E2E テストのツールとタスク。外からは //e2e:<task> で呼べる。
+# E2E はイメージをビルドして起動するので Docker が要る。共通タスクの test は置かず、e2e という名前にする
+# (check はクラウドの認証情報も Docker も無しで通るものだけを集めるため)。
+[tools]
+python = "3.13.18"
+uv = "0.13.8"
+
+[env]
+UV_PYTHON_DOWNLOADS = "never"
+# E2E が開くアプリの URL。e2e タスクが起動したコンテナを指す
+E2E_BASE_URL = "{{ get_env(name='E2E_BASE_URL', default='http://localhost:8080') }}"
+
+[tasks.setup]
+description = "依存関係をインストールする(uv.lock どおり)"
+run = "uv sync --locked"
+
+[tasks.format]
+description = "整形と自動修正"
+run = ["uv run --locked ruff format .", "uv run --locked ruff check --fix ."]
+
+[tasks.format-check]
+description = "整形漏れを検出する"
+run = "uv run --locked ruff format --check ."
+
+[tasks.lint]
+description = "静的解析(ruff)"
+run = "uv run --locked ruff check ."
+
+[tasks.typecheck]
+description = "型検査(mypy strict)"
+run = "uv run --locked mypy"
+
+[tasks.spec-collect]
+description = "テストを収集し、仕様一覧の元データを AIDD_SPEC_OUT に書き出す(テストは実行しない。docs:spec / plan:verify から呼ばれる)"
+env = { PYTHONPATH = "{{env.AIDD_TOOLS_SRC}}", AIDD_SPEC_COMPONENT = "e2e" }
+run = "uv run --locked pytest --collect-only -q -p aidd_spec.pytest_plugin"
+
+[tasks.browsers]
+description = "E2E で使うブラウザ(Chromium)を入れる"
+run = "uv run --locked playwright install --with-deps chromium"
+
+[tasks.run]
+description = "起動しているアプリ(E2E_BASE_URL)に対して E2E を流す"
+run = "uv run --locked pytest --base-url \"$E2E_BASE_URL\" --browser chromium"
+
+[tasks.e2e]
+description = "イメージをビルドして起動し、E2E を流して止める(要 Docker。CI の e2e ジョブが呼ぶ)"
+depends = ["browsers"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+image="aidd-app:e2e"
+APP_IMAGE_TAG="$image" mise run //container:build
+container="$(docker run -d --rm -p 8080:8080 "$image")"
+trap 'docker stop "$container" >/dev/null' EXIT
+# root 以外で動いていること(ADR-0014)を、実際のイメージでも確かめる
+user="$(docker image inspect "$image" | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["Config"].get("User") or "")')"
+if [[ -z "$user" || "$user" == "root" || "$user" == "0" ]]; then
+  echo "イメージが root で動く設定になっている(User=${user:-なし})" >&2
+  exit 1
+fi
+for _ in $(seq 1 30); do
+  curl -fsS "$E2E_BASE_URL/api/health" >/dev/null && break
+  sleep 1
+done
+mise run run
+'''
